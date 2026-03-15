@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskStatus {
+  inbox
+  in_progress
+  waiting
+  done
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+}
+
+model Task {
+  id                String           @id @default(cuid())
+  title             String
+  description       String?
+  descriptionFormat String           @default("plain_text")
+  status            TaskStatus       @default(inbox)
+  priority          TaskPriority?
+  dueDate           DateTime?
+  assignee          String?
+  project           String?
+  source            String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  completedAt       DateTime?
+  attachments       TaskAttachment[]
+}
+
+model TaskAttachment {
+  id           String   @id @default(cuid())
+  taskId       String
+  originalName String
+  storedName   String
+  mimeType     String
+  fileSize     Int
+  storagePath  String
+  uploadedAt   DateTime @default(now())
+  uploadedBy   String?
+  task         Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
